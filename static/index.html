@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Portfolio DSS · Forecast + TOPSIS-AHP</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="12" width="4" height="9" rx="1" fill="currentColor"/><rect x="10" y="7" width="4" height="14" rx="1" fill="currentColor"/><rect x="17" y="3" width="4" height="18" rx="1" fill="currentColor"/></svg></div>
+    <div><h1 data-i18n="title">Product Portfolio Decision Support System</h1>
+    <p class="sub" data-i18n="subtitle">Demand forecasting (Random Forest) + multi-criteria ranking (TOPSIS · SAW · VIKOR with AHP/entropy weights)</p></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="decision" class="on" data-i18n="tab_decision">Decision</button>
+    <button role="tab" data-tab="evidence" data-i18n="tab_evidence">Evidence</button>
+    <button role="tab" data-tab="upload" data-i18n="tab_upload">Your data</button>
+    <button role="tab" data-tab="about" data-i18n="tab_about">About &amp; code</button>
+  </nav>
+  <div class="lang"><button id="lang-en" class="on">EN</button><button id="lang-tr">TR</button></div>
+</header>
+
+<main>
+<!-- ============ DECISION ============ -->
+<section id="tab-decision" class="tab on">
+  <div class="layout">
+    <aside class="panel controls">
+      <h2 data-i18n="c_setup">Decision setup</h2>
+      <label><span data-i18n="c_data">Data</span>
+        <select id="src"><option value="demo">UCI Online Retail II (demo)</option></select></label>
+      <label><span data-i18n="c_date">Decision date (week)</span><select id="pt"></select></label>
+      <p class="hint" id="pt-hint"></p>
+      <label><span data-i18n="c_method">Ranking method</span>
+        <select id="method"><option value="topsis">TOPSIS</option><option value="saw">SAW</option><option value="vikor">VIKOR</option></select></label>
+      <label><span data-i18n="c_scn">Weight scenario</span>
+        <select id="scn">
+          <option value="ahp" data-i18n="s_ahp">AHP (expert judgement)</option>
+          <option value="equal" data-i18n="s_equal">Equal</option>
+          <option value="entropy" data-i18n="s_entropy">Entropy (data-driven)</option>
+          <option value="hybrid" data-i18n="s_hybrid">Hybrid (AHP + entropy)</option>
+          <option value="lambda" data-i18n="s_lambda">Revenue-priority λ</option>
+          <option value="custom" data-i18n="s_custom">Custom</option>
+        </select></label>
+      <div id="lam-box" class="hidden">
+        <label><span><span data-i18n="c_lam">Weight of forecast revenue (λ)</span>: <b id="lam-v">0.80</b></span>
+        <input type="range" id="lam" min="0" max="1" step="0.05" value="0.8"></label>
+        <p class="hint" data-i18n="h_lam">The remaining weight is shared among the other five criteria in AHP proportions.</p>
+      </div>
+      <div id="custom-box" class="hidden"><div id="custom-sliders"></div><p class="hint" data-i18n="h_custom">Weights are normalised to sum to 1.</p></div>
+      <label><span><span data-i18n="c_topn">Portfolio size (Top-N)</span>: <b id="topn-v">40</b></span>
+        <input type="range" id="topn" min="5" max="100" step="1" value="40"></label>
+      <button id="reset" class="ghost" data-i18n="c_reset">Reset to paper setting</button>
+    </aside>
+
+    <div class="results">
+      <div class="panel">
+        <div class="row-head"><h2 data-i18n="r_weights">Criterion weights in use</h2><span class="badge" id="wbadge"></span></div>
+        <div id="weights"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div id="kpis" class="kpis"></div>
+
+      <div class="panel">
+        <div class="row-head"><h2 data-i18n="r_table">Recommended portfolio</h2>
+          <span class="muted" id="table-note"></span></div>
+        <div class="table-wrap"><table id="rank-table"></table></div>
+        <p class="hint" data-i18n="h_rows">Click a product to see its weekly demand history and forecast. Bars show how much each criterion contributes to the product's score (direction-corrected, scaled 0–1, times weight). SIM. = simulated criterion.</p>
+      </div>
+
+      <div class="panel">
+        <div class="row-head"><h2 data-i18n="r_sweep">What if revenue gets more priority? (λ sweep)</h2><span class="muted" id="sweep-note"></span></div>
+        <div class="two" id="sweep"></div>
+        <p class="hint" data-i18n="h_sweep">Each point re-ranks all products with a different weight on forecast revenue and measures the realized outcome of the chosen Top-N. Values are averaged over all back-test decision dates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<section id="tab-evidence" class="tab">
+  <div class="panel intro"><h2 data-i18n="e_title">Results reported in the paper</h2>
+    <p data-i18n="e_intro">UCI Online Retail II: 1,067,371 transaction lines, 104 weekly periods, 400 products (55.3% of revenue). Eight rolling decision dates, portfolio of 40 products, realized revenue measured over the next four weeks. Gross margin and campaign response are simulated; return rate, trend and continuity come from the data.</p></div>
+  <div id="evidence"></div>
+</section>
+
+<!-- ============ UPLOAD ============ -->
+<section id="tab-upload" class="tab">
+  <div class="panel intro">
+    <h2 data-i18n="u_title">Run the same pipeline on your own transactions</h2>
+    <p data-i18n="u_intro">Upload a CSV or Excel file of sales transactions. Required columns (names are matched automatically): product code, quantity, date, unit price. Optional: invoice number (invoices starting with “C” or negative quantities are treated as returns) and description. The system builds a weekly panel, trains a Random Forest, and produces the same criteria matrix as in the demo.</p>
+    <ul class="req">
+      <li data-i18n="u_req1">At least 40 full weeks of history and 30 products with enough sales weeks.</li>
+      <li data-i18n="u_req2">Free demo server: up to 400,000 rows / 30 MB. Files are processed in memory and are not stored.</li>
+      <li data-i18n="u_req3">Gross margin and campaign response are not in transaction files; they are simulated (as in the paper) and marked SIM.</li>
+    </ul>
+    <div id="drop" class="drop" tabindex="0"><input type="file" id="file" accept=".csv,.xlsx,.xlsm,.txt" hidden>
+      <b data-i18n="u_drop">Drop a file here or click to choose</b><span class="muted" data-i18n="u_formats">.csv · .xlsx</span></div>
+    <p><a href="/sample.csv" data-i18n="u_sample">Download a small sample file</a></p>
+    <div id="job" class="hidden"><div class="bar"><div id="job-bar"></div></div><p id="job-msg" class="muted"></p></div>
+    <div id="job-result"></div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="tab-about" class="tab">
+  <div class="panel prose" id="about"></div>
+</section>
+</main>
+
+<div id="drawer" class="drawer hidden" role="dialog" aria-modal="true">
+  <div class="drawer-in"><button id="drawer-x" class="x" aria-label="Close">×</button><div id="drawer-body"></div></div>
+</div>
+<div id="tip" class="tip hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
