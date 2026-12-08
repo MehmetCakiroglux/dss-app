@@ -103,7 +103,7 @@ const I18N = {
 <p>Karar mantığı klasik bir makine öğrenmesi modeli (Random Forest) ve şeffaf çok kriterli yöntemlerdir. Uygulama geliştirilirken kodlama ve yazım yardımcısı olarak üretken yapay zekâ (Claude, Anthropic) kullanılmıştır; yazarlar kodu incelemiş ve test etmiştir, içerik sorumluluğu yazarlara aittir.</p>
 <h3>Veri ve kod erişilebilirliği</h3>
 <p>Veri: UCI Machine Learning Repository, Online Retail II (CC BY 4.0). Kaynak kod, bildirideki tüm tabloları yeniden üreten defter ve dağıtım dosyaları bildiride bağlantısı verilen proje deposundadır. Sabit tohum 42.</p>
-<h3>İletişim</h3><p>Mehmet Çakıroğlu — mehmetcakiroglux@gmail.com · Doç. Dr. Cemal Aktürk — cemalakturk79@gmail.com</p>`}
+<h3>İletişim</h3><p>Mehmet Çakıroğlu — mehmetcakiroglux@gmail.com · Doç. Dr. Cemal Aktürk — cemal.akturk@gibtu.edu.tr</p>`}
 };
 let lang = "en";
 const t = k => I18N[lang][k] ?? I18N.en[k] ?? k;
