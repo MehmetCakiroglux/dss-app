@@ -55,7 +55,7 @@ const I18N = {
 <p>The decision logic is a classical machine-learning model (Random Forest) and transparent multi-criteria methods. Generative AI (Claude, Anthropic) was used as a coding and writing assistant while building this application; the authors reviewed and tested the code and take responsibility for its content.</p>
 <h3>Data and code availability</h3>
 <p>Data: UCI Machine Learning Repository, Online Retail II (CC BY 4.0). Source code, the notebook that reproduces every table of the paper, and deployment files are in the project repository linked from the paper. Fixed seed 42.</p>
-<h3>Contact</h3><p>Mehmet Çakıroğlu — mehmetcakiroglux@gmail.com · Assoc. Prof. Dr. Cemal Aktürk — cemalakturk79@gmail.com</p>`},
+<h3>Contact</h3><p>Mehmet Çakıroğlu — mehmetcakiroglux@gmail.com · Assoc. Prof. Dr. Cemal Aktürk — cemal.akturk@gibtu.edu.tr</p>`},
  tr: {title:"Ürün Portföyü Karar Destek Sistemi", subtitle:"Talep tahmini (Random Forest) + çok kriterli sıralama (TOPSIS · SAW · VIKOR, AHP/entropi ağırlıkları)",
   tab_decision:"Karar", tab_evidence:"Bulgular", tab_upload:"Kendi verin", tab_about:"Hakkında ve kod",
   c_setup:"Karar kurulumu", c_data:"Veri", c_date:"Karar tarihi (hafta)", c_method:"Sıralama yöntemi", c_scn:"Ağırlık senaryosu",
